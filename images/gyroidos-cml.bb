@@ -39,6 +39,21 @@ do_rootfs:prepend () {
 	do_sign_guestos
 }
 
+# Empty softhsm2 tokendir on the data partition (softhsm does not create a
+# missing one), only with GYROIDOS_PKCS11_SOFTHSM=y. It must match the tokendir
+# set in /etc/softhsm2.conf by the softhsm bbappend. No token or key is
+# provisioned at build time: scd initializes a token (label = container UUID)
+# and wrapping key per container at first pairing.
+create_softhsm_token_dir () {
+	if [ "y" = "${GYROIDOS_PKCS11_SOFTHSM}" ]; then
+		install -d ${IMAGE_ROOTFS}/userdata/cml/tokens/softhsm
+	fi
+}
+
+do_rootfs:append () {
+	create_softhsm_token_dir
+}
+
 GUESTS_OUT = "${B}/cml_updates"
 CLEAN_GUEST_OUT = ""
 OS_NAME = "kernel"
